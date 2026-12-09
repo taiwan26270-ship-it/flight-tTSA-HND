@@ -114,6 +114,14 @@ canvas{display:block;width:100%;height:100%;touch-action:none;}
 
     <div id="start-opts-grid">
       <div class="start-grp" style="margin-bottom:10px;">
+        <label style="display:block;font-size:12px;font-weight:bold;color:#f472b6;margin-bottom:5px;">⓪ 選擇執飛航線（目的地機場）</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button type="button" class="opt-btn active" data-grp="dest" data-val="HND" onclick="setDestOpt('HND',this)">🇯🇵 東京羽田 (HND)｜BR-192/191</button>
+          <button type="button" class="opt-btn" data-grp="dest" data-val="OKA" onclick="setDestOpt('OKA',this)">🌺 沖繩那霸 (OKA)｜BR-112/113</button>
+        </div>
+      </div>
+
+      <div class="start-grp" style="margin-bottom:10px;">
         <label style="display:block;font-size:12px;font-weight:bold;color:#fbbf24;margin-bottom:5px;">① 選擇出發位置（去程啟航）</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
           <button type="button" class="opt-btn active" data-grp="spawn" data-val="runway" onclick="setOpt('spawn','runway',this)">🛫 松山 10 號跑道頭（直接起飛）</button>
@@ -327,7 +335,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
-const gameOpts = { spawn: 'runway', livery: 'eva', weather: 'day' };
+const gameOpts = { dest: 'HND', spawn: 'runway', livery: 'eva', weather: 'day' };
 let gameRunning = false;
 let gamePaused = false;
 let mapExpanded = false;
@@ -338,6 +346,56 @@ let showcaseAngle = 0;
 // 東京羽田機場 (HND) 世界座標中心點（240 km 跨海航程）
 const HND_X = 228000;
 const HND_Z = -74000;
+
+// 沖繩那霸機場 (ROAH / OKA) 世界座標中心點（沿琉球列島航路）
+const OKA_X = 96000;
+const OKA_Z = -26000;
+
+function getDestAirport() {
+  return gameOpts.dest === 'OKA'
+    ? {
+        code: 'OKA',
+        icao: 'ROAH',
+        name: '沖繩那霸',
+        fullName: '沖繩那霸機場',
+        x: OKA_X,
+        z: OKA_Z,
+        rwyOut: '18',
+        rwyIn: '36',
+        gateName: 'OKA-42',
+        outFlight: 'BR-112',
+        inFlight: 'BR-113',
+        speechDest: 'Okinawa Naha Airport, Japan',
+        flightTimeSpeech: 'one hour and thirty minutes',
+        flightTimeLabel: '約 1.5 小時'
+      }
+    : {
+        code: 'HND',
+        icao: 'RJTT',
+        name: '東京羽田',
+        fullName: '東京羽田機場',
+        x: HND_X,
+        z: HND_Z,
+        rwyOut: '16R',
+        rwyIn: '34L',
+        gateName: 'HND-108',
+        outFlight: 'BR-192',
+        inFlight: 'BR-191',
+        speechDest: 'Tokyo Haneda Airport, Japan',
+        flightTimeSpeech: 'three hours',
+        flightTimeLabel: '約 3 小時'
+      };
+}
+
+function setDestOpt(val, btn) {
+  setOpt('dest', val, btn);
+  const startBtn = document.getElementById('start-btn');
+  if (startBtn) {
+    startBtn.textContent = val === 'OKA'
+      ? '🛫 啟動 GEnx 引擎・執飛台北松山 → 沖繩那霸'
+      : '🛫 啟動 GEnx 引擎・執飛台北松山 → 東京羽田';
+  }
+}
 
 const camLook = {
   extYaw: 0,
@@ -561,15 +619,28 @@ createIslandMesh(KYUSHU_COAST, 0x416d47, -1.5);
 createIslandMesh(SHIKOKU_COAST, 0x45744b, -1.5);
 createIslandMesh(HOKKAIDO_COAST, 0x375f44, -1.5);
 
-// 沖繩與琉球列島
+// 沖繩與琉球列島（宮古、石垣、沖繩本島、奄美大島）
 [
-  [54000, -16500, 950], [72000, -21000, 1450], [96000, -26000, 2200],
+  [54000, -16500, 950], [72000, -21000, 1450],
   [124000, -32000, 1650], [148000, -37000, 1200]
 ].forEach(([ix, iz, ir]) => {
   const isl = new T.Mesh(new T.CylinderGeometry(ir * 0.72, ir, 4.0, 16), mat(0x3f6b3c));
   isl.position.set(ix, -1.2, iz);
   S.add(isl);
 });
+
+// 沖繩本島地形與珊瑚礁潟湖（那霸機場所在地）
+const OKINAWA_COAST = [
+  [93200, -24200], [95400, -23600], [98200, -24300], [100600, -25800],
+  [101800, -28200], [100500, -30600], [98400, -31500], [96200, -30200],
+  [94800, -28100], [93600, -26200]
+];
+createIslandMesh(OKINAWA_COAST, 0x3b7a47, -1.4);
+
+const okinawaCoral = new T.Mesh(new T.RingGeometry(2400, 4200, 32), matPhong(0x0ea5e9, 85));
+okinawaCoral.rotation.x = -PI / 2;
+okinawaCoral.position.set(OKA_X + 600, -1.75, OKA_Z - 600);
+S.add(okinawaCoral);
 
 const groundMesh = new T.Mesh(new T.PlaneGeometry(5400, 5400), mat(0x527948));
 groundMesh.rotation.x = -PI / 2;
@@ -680,6 +751,13 @@ for (let step = 0; step < 12; step++) {
   bHnd.position.set(xHnd, 1.1 + step * 0.45, HND_Z);
   S.add(bHnd);
   approachSequencedLights.push({ mesh: bHnd, mat: mHnd, idx: 11 - step });
+
+  const xOka = OKA_X - RWY_HALF_L - distOut;
+  const mOka = new T.MeshBasicMaterial({ color: step % 2 === 0 ? 0x2dd4bf : 0xfacc15 });
+  const bOka = new T.Mesh(new T.SphereGeometry(0.95, 8, 6), mOka);
+  bOka.position.set(xOka, 1.1 + step * 0.45, OKA_Z);
+  S.add(bOka);
+  approachSequencedLights.push({ mesh: bOka, mat: mOka, idx: 11 - step });
 }
 
 const taxiMat = mat(0x363a42);
@@ -936,6 +1014,131 @@ plate('EVA AIR MAINTENANCE', 430, 17, 117.2, 48, 4.2, PI, '#14532d', '#ffffff');
   }
 }
 
+
+// ===== 2B-2. 沖繩那霸機場 (ROAH / OKA) & 那霸市區 / 首里城地標 =====
+{
+  const okaGrass = new T.Mesh(new T.PlaneGeometry(1820, 430), mat(0x3f7d4c));
+  okaGrass.rotation.x = -PI / 2;
+  okaGrass.position.set(OKA_X, -0.25, OKA_Z + 45);
+  okaGrass.receiveShadow = true;
+  S.add(okaGrass);
+
+  const okaRwy = new T.Mesh(new T.PlaneGeometry(RWY_LEN, RWY_HALF_W * 2), mat(0x252a32));
+  okaRwy.rotation.x = -PI / 2;
+  okaRwy.position.set(OKA_X, 0.02, OKA_Z);
+  okaRwy.receiveShadow = true;
+  S.add(okaRwy);
+
+  for (const zSide of [-RWY_HALF_W + 1.2, RWY_HALF_W - 1.2]) {
+    const edge = new T.Mesh(new T.PlaneGeometry(RWY_LEN - 10, 0.9), lineMatW);
+    edge.rotation.x = -PI / 2;
+    edge.position.set(OKA_X, 0.08, OKA_Z + zSide);
+    S.add(edge);
+  }
+  for (let x = OKA_X - RWY_HALF_L + 75; x <= OKA_X + RWY_HALF_L - 75; x += 28) {
+    const dash = new T.Mesh(new T.PlaneGeometry(14, 0.85), lineMatW);
+    dash.rotation.x = -PI / 2;
+    dash.position.set(x, 0.08, OKA_Z);
+    S.add(dash);
+  }
+  for (const dir of [-1, 1]) {
+    const xBase = OKA_X + dir * (RWY_HALF_L - 22);
+    for (let i = -5; i <= 5; i++) {
+      if (i === 0) continue;
+      const stripe = new T.Mesh(new T.PlaneGeometry(24, 1.8), lineMatW);
+      stripe.rotation.x = -PI / 2;
+      stripe.position.set(xBase, 0.08, OKA_Z + i * 3.4);
+      S.add(stripe);
+    }
+  }
+  plate('18', OKA_X - RWY_HALF_L + 56, 0.1, OKA_Z, 22, 18, -PI / 2, '#252a32', '#ffffff', true);
+  plate('36', OKA_X + RWY_HALF_L - 56, 0.1, OKA_Z, 22, 18, PI / 2, '#252a32', '#ffffff', true);
+
+  for (let x = OKA_X - RWY_HALF_L + 10; x <= OKA_X + RWY_HALF_L - 10; x += 40) {
+    for (const zSide of [-RWY_HALF_W - 1.5, RWY_HALF_W + 1.5]) {
+      const bulb = new T.Mesh(new T.SphereGeometry(0.55, 8, 6), new T.MeshBasicMaterial({ color: 0x2dd4bf }));
+      bulb.position.set(x, 0.45, OKA_Z + zSide);
+      S.add(bulb);
+      edgeLights.push(bulb);
+    }
+  }
+
+  const okaTaxi = new T.Mesh(new T.PlaneGeometry(1200, 18), taxiMat);
+  okaTaxi.rotation.x = -PI / 2;
+  okaTaxi.position.set(OKA_X, -0.02, OKA_Z + 52);
+  S.add(okaTaxi);
+
+  for (let x = OKA_X - 580; x <= OKA_X + 580; x += 14) {
+    const yDash = new T.Mesh(new T.PlaneGeometry(8, 0.75), yellowMat);
+    yDash.rotation.x = -PI / 2;
+    yDash.position.set(x, 0.055, OKA_Z + 52);
+    S.add(yDash);
+  }
+
+  for (const txOff of [-575, -240, 0, 260, 575]) {
+    const conn = new T.Mesh(new T.PlaneGeometry(16, 54), taxiMat);
+    conn.rotation.x = -PI / 2;
+    conn.position.set(OKA_X + txOff, -0.015, OKA_Z + 26);
+    S.add(conn);
+
+    for (let z = 6; z <= 48; z += 10) {
+      const cDash = new T.Mesh(new T.PlaneGeometry(0.75, 5.5), yellowMat);
+      cDash.rotation.x = -PI / 2;
+      cDash.position.set(OKA_X + txOff, 0.055, OKA_Z + z);
+      S.add(cDash);
+    }
+  }
+
+  const okaApron = new T.Mesh(new T.PlaneGeometry(760, 76), mat(0x474c54));
+  okaApron.rotation.x = -PI / 2;
+  okaApron.position.set(OKA_X - 40, -0.04, OKA_Z + 98);
+  okaApron.receiveShadow = true;
+  S.add(okaApron);
+
+  [-280, -180, -80, 20, 120, 220].forEach((bxOff, idx) => {
+    const gx = OKA_X + bxOff;
+    const spotLine = new T.Mesh(new T.PlaneGeometry(0.6, 32), yellowMat);
+    spotLine.rotation.x = -PI / 2;
+    spotLine.position.set(gx, 0.05, OKA_Z + 104);
+    S.add(spotLine);
+
+    bx(3.2, 3.2, 26, gx - 14, 4.5, OKA_Z + 134, mat(0xdbeafe));
+    bx(3.8, 3.6, 5, gx - 9, 4.3, OKA_Z + 120, mat(0x0d9488));
+    plate(`OKA ${40 + idx}`, gx, 8.2, OKA_Z + 148, 9, 2.3, PI, '#0f172a', idx === 2 ? '#4ade80' : '#2dd4bf');
+  });
+
+  // 那霸機場國際線・國內線航廈（琉球紅瓦屋簷設計）
+  addBuilding(480, 17, 44, OKA_X - 30, OKA_Z + 174, 0xf1f5f9, '沖繩那霸機場航廈');
+  bx(486, 2.4, 48, OKA_X - 30, 17, OKA_Z + 174, mat(0xb91c1c));
+  bx(476, 7.5, 45.2, OKA_X - 30, 5, OKA_Z + 174, mat(0x14b8a6, { transparent: true, opacity: 0.45 }));
+  plate('沖縄那覇空港  OKINAWA NAHA AIRPORT (OKA)', OKA_X - 30, 13.8, OKA_Z + 150.2, 82, 4.4, PI, '#7f1d1d', '#fde047');
+
+  // 那霸機場管制塔台
+  addBuilding(14, 52, 14, OKA_X + 300, OKA_Z + 155, 0xf8fafc, '那霸機場管制塔台');
+  bx(20, 6, 20, OKA_X + 300, 52, OKA_Z + 155, mat(0x0f766e));
+  bx(20.6, 4.2, 20.6, OKA_X + 300, 52.8, OKA_Z + 155, mat(0x2dd4bf, { transparent: true, opacity: 0.6 }));
+  plate('ROAH NAHA TOWER', OKA_X + 300, 46, OKA_Z + 147.2, 16, 2.5, PI, '#0f766e', '#ffffff');
+
+  // 首里城正殿地標
+  const scx = OKA_X + 1850, scz = OKA_Z - 1450;
+  bx(130, 18, 90, scx, 0, scz, mat(0xd6d3d1));
+  addBuilding(86, 26, 44, scx, scz, 0xb91c1c, '首里城正殿');
+  bx(96, 5, 52, scx, 26, scz, mat(0x991b1b));
+  bx(76, 5, 38, scx, 31, scz, mat(0xf59e0b));
+  plate('首里城 SHURIJO CASTLE', scx, 21, scz + 22.3, 42, 4.0, 0, '#7f1d1d', '#fde047');
+
+  // 那霸市區建築群
+  const nahaCols = [0xf8fafc, 0xe2e8f0, 0xfef3c7, 0xbae6fd, 0xd6d3d1];
+  for (let x = OKA_X + 400; x <= OKA_X + 3200; x += 220) {
+    for (let z = OKA_Z - 2600; z <= OKA_Z + 600; z += 220) {
+      if (Math.abs(x - OKA_X) < 1350 && Math.abs(z - OKA_Z) < 620) continue;
+      if (Math.hypot(x - scx, z - scz) < 220) continue;
+      const w = rnd(36, 72), d = rnd(36, 72), h = rnd(28, 125);
+      addBuilding(w, h, d, x + rnd(-35, 35), z + rnd(-35, 35), pick(nahaCols), '那霸市區大樓');
+    }
+  }
+}
+
 // 基隆河與大直橋
 const riverMesh = new T.Mesh(new T.PlaneGeometry(6500, 165), matPhong(0x1d6385, 80));
 riverMesh.rotation.x = -PI / 2;
@@ -1034,11 +1237,14 @@ S.add(dikeS);
 }
 
 // ===== 2C. 雙向航路與「三點轉彎下降進場」3D 導航光環系統 =====
-const HND_APPROACH_POINTS = [
-  { x: HND_X - 2450, y: 290, z: HND_Z - 1150, label: '羽田進場點 1（右轉切入・降至 950ft）' },
-  { x: HND_X - 1850, y: 165, z: HND_Z - 480,  label: '羽田進場點 2（對正五邊・降至 540ft）' },
-  { x: HND_X - 1180, y: 68,  z: HND_Z,        label: '羽田進場點 3（機頭對準 16R 跑道・放起落架）' }
-];
+function getDestApproachPoints() {
+  const d = getDestAirport();
+  return [
+    { x: d.x - 2450, y: 290, z: d.z - 1150, label: `${d.name}進場點 1（右轉切入・降至 950ft）` },
+    { x: d.x - 1850, y: 165, z: d.z - 480,  label: `${d.name}進場點 2（對正五邊・降至 540ft）` },
+    { x: d.x - 1180, y: 68,  z: d.z,        label: `${d.name}進場點 3（機頭對準 ${d.rwyOut} 跑道・放起落架）` }
+  ];
+}
 
 const TSA_APPROACH_POINTS = [
   { x: 2450, y: 290, z: -1150, label: '松山進場點 1（左轉切入・降至 950ft）' },
@@ -1046,8 +1252,11 @@ const TSA_APPROACH_POINTS = [
   { x: 1180, y: 68,  z: 0,     label: '松山進場點 3（機頭對準 28 跑道・放起落架）' }
 ];
 
-const HND_GATE_TARGET = { x: HND_X - 80, z: HND_Z + 92, label: '羽田 HND-108 指定停機坪' };
-const TSA_GATE_TARGET = { x: -120,       z: 92,         label: '松山 GATE 4 指定停機坪' };
+function getDestGateTarget() {
+  const d = getDestAirport();
+  return { x: d.x - 80, z: d.z + 92, label: `${d.name} ${d.gateName} 指定停機坪` };
+}
+const TSA_GATE_TARGET = { x: -120, z: 92, label: '松山 GATE 4 指定停機坪' };
 
 const approachRingMeshes = [];
 for (let i = 0; i < 3; i++) {
@@ -1263,7 +1472,7 @@ function buildCockpitScreens() {
       g.fillStyle = '#4ade80'; g.font = 'bold 13px monospace';
       g.fillText(`HDG ${String(hdg).padStart(3, '0')}°`, 12, 22);
       g.fillStyle = '#facc15';
-      g.fillText(ac.leg === 1 ? 'WPT: RJTT/HND' : 'WPT: RCSS/TSA', 136, 22);
+      g.fillText(ac.leg === 1 ? `WPT: ${getDestAirport().icao}/${getDestAirport().code}` : 'WPT: RCSS/TSA', 136, 22);
       nd.tex.needsUpdate = true;
     }
 
@@ -1296,8 +1505,8 @@ function buildCockpitScreens() {
       g.fillStyle = '#38bdf8'; g.font = 'bold 13px monospace';
       g.fillText('B787 DREAMLINER SYS', 16, 24);
       g.fillStyle = '#e2e8f0'; g.font = '12px monospace';
-      g.fillText(`FLT: ${ac.leg === 1 ? 'EVA BR-192' : 'EVA BR-191'}`, 16, 54);
-      g.fillText(`RTE: ${ac.leg === 1 ? 'TSA -> HND' : 'HND -> TSA'}`, 16, 78);
+      g.fillText(`FLT: EVA ${ac.leg === 1 ? getDestAirport().outFlight : getDestAirport().inFlight}`, 16, 54);
+      g.fillText(`RTE: ${ac.leg === 1 ? 'TSA -> ' + getDestAirport().code : getDestAirport().code + ' -> TSA'}`, 16, 78);
       g.fillText(`BRK: ${ac.brakes ? 'MAX REV/BRK' : 'RELEASED'}`, 16, 102);
       g.fillStyle = '#4ade80';
       g.fillText('HYD / ELEC: NORMAL', 16, 134);
@@ -1940,7 +2149,9 @@ const aiPlanes = [
   { x: -280, z: 100, yaw: -PI / 2, liv: 'eva' },
   { x: 40,   z: 100, yaw: -PI / 2, liv: 'star' },
   { x: HND_X - 280, z: HND_Z + 100, yaw: -PI / 2, liv: 'star' },
-  { x: HND_X + 120, z: HND_Z + 100, yaw: -PI / 2, liv: 'eva' }
+  { x: HND_X + 120, z: HND_Z + 100, yaw: -PI / 2, liv: 'eva' },
+  { x: OKA_X - 280, z: OKA_Z + 100, yaw: -PI / 2, liv: 'eva' },
+  { x: OKA_X + 120, z: OKA_Z + 100, yaw: -PI / 2, liv: 'star' }
 ];
 aiPlanes.forEach(ap => {
   const m = buildEva787(ap.liv, false);
@@ -2128,17 +2339,17 @@ function startPaStaticNoise(durationSec = 12) {
     lp.type = 'lowpass';
     lp.frequency.value = 3900;
 
-    // 機上電源 400Hz / 60Hz 輕微交流電底噪嗡嗡聲
+    // 機上電源 400Hz / 60Hz 輕微交流電底噪嗡嗡聲（適度調低底噪讓機長人聲更清晰）
     const humOsc = ctx.createOscillator();
     humOsc.type = 'sawtooth';
     humOsc.frequency.value = 120;
     const humGain = ctx.createGain();
     humGain.gain.setValueAtTime(0.0001, now);
-    humGain.gain.linearRampToValueAtTime(0.032, now + 0.08);
+    humGain.gain.linearRampToValueAtTime(0.011, now + 0.08);
 
     const staticGain = ctx.createGain();
     staticGain.gain.setValueAtTime(0.0001, now);
-    staticGain.gain.linearRampToValueAtTime(0.24, now + 0.06);
+    staticGain.gain.linearRampToValueAtTime(0.085, now + 0.06);
 
     src.connect(hp);
     hp.connect(lp);
@@ -2263,8 +2474,10 @@ function speakCaptainPA(englishText, bannerText = '', withChime = true) {
   const estDuration = Math.max(4, Math.ceil(englishText.length / 11)) + (withChime ? 1.4 : 0.4);
   const paNoise = startPaStaticNoise(estDuration);
 
+  flightAudio.paSpeaking = true;
   const startVoice = () => {
     if (!('speechSynthesis' in window)) {
+      flightAudio.paSpeaking = false;
       if (paNoise) setTimeout(() => paNoise.stop(), 3000);
       return;
     }
@@ -2278,17 +2491,18 @@ function speakCaptainPA(englishText, bannerText = '', withChime = true) {
       } else {
         utter.lang = 'en-US';
       }
-      utter.rate = 1.05;
-      utter.pitch = 0.90;
+      utter.rate = 1.02;
+      utter.pitch = 0.88;
       utter.volume = 1.0;
 
       let cleaned = false;
       const cleanup = () => {
         if (cleaned) return;
         cleaned = true;
+        flightAudio.paSpeaking = false;
         setTimeout(() => {
           if (paNoise) paNoise.stop();
-        }, 260);
+        }, 220);
       };
       utter.onend = cleanup;
       utter.onerror = cleanup;
@@ -2322,8 +2536,8 @@ function initFlightAudio() {
     master.gain.value = flightAudio.enabled ? 0.45 : 0;
     master.connect(ctx.destination);
 
-    // 1. 噴射氣流低頻轟鳴聲部（粉紅噪音 + 低通濾波）
-    const bufSize = ctx.sampleRate * 2;
+    // 1. 噴射氣流低頻轟鳴聲部（10秒無縫平滑粉紅噪音，消除短循環忽大忽小週期感）
+    const bufSize = ctx.sampleRate * 10;
     const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
     const data = noiseBuf.getChannelData(0);
     let b0 = 0, b1 = 0, b2 = 0;
@@ -2333,6 +2547,12 @@ function initFlightAudio() {
       b1 = 0.96300 * b1 + white * 0.296;
       b2 = 0.57000 * b2 + white * 1.052;
       data[i] = (b0 + b1 + b2 + white * 0.18) * 0.25;
+    }
+    // 首尾無縫交叉淡入淡出，確保循環銜接完全平穩無波動
+    const fadeLen = Math.floor(ctx.sampleRate * 0.5);
+    for (let i = 0; i < fadeLen; i++) {
+      const w = i / fadeLen;
+      data[i] = data[i] * w + data[bufSize - fadeLen + i] * (1 - w);
     }
     const noiseSrc = ctx.createBufferSource();
     noiseSrc.buffer = noiseBuf;
@@ -2350,19 +2570,19 @@ function initFlightAudio() {
     jetGain.connect(master);
     noiseSrc.start();
 
-    // 2. 波音 787 GEnx 碳纖維渦輪扇葉高頻尖嘯聲部（溫潤不刺耳的細膩高音點綴）
+    // 2. 波音 787 GEnx 碳纖維渦輪扇葉聲部（調低頻率使其更沉穩溫厚不刺耳）
     const whineOsc1 = ctx.createOscillator();
     whineOsc1.type = 'sine';
-    whineOsc1.frequency.value = 980;
+    whineOsc1.frequency.value = 540;
 
     const whineOsc2 = ctx.createOscillator();
     whineOsc2.type = 'triangle';
-    whineOsc2.frequency.value = 1960;
+    whineOsc2.frequency.value = 810;
 
     const whineFilter = ctx.createBiquadFilter();
     whineFilter.type = 'bandpass';
-    whineFilter.frequency.value = 1850;
-    whineFilter.Q.value = 2.6;
+    whineFilter.frequency.value = 720;
+    whineFilter.Q.value = 2.0;
 
     const whineGain = ctx.createGain();
     whineGain.gain.value = 0.015;
@@ -2410,29 +2630,30 @@ function updateFlightAudio() {
   if (!active) return;
 
   const thrust = clamp(ac.actualThrust || 0, 0, 1);
-  const spdRatio = clamp((ac.speed || 0) / 145, 0, 1);
+  const spdRatio = clamp((ac.speed || 0) / 308.67, 0, 1);
   const cockpitDamp = camMode === 1 ? 0.45 : 1.0;
+  const paDuck = flightAudio.paSpeaking ? 0.36 : 1.0;
 
-  // 低頻噴射轟鳴與機艙共鳴（渾厚低音主體）
-  const targetJetGain = (0.28 + thrust * 0.58 + spdRatio * 0.24) * cockpitDamp;
-  const targetJetFreq = 165 + thrust * 380 + spdRatio * 140;
+  // 低頻噴射轟鳴與機艙共鳴（渾厚低音主體，機長廣播時自動避讓降低）
+  const targetJetGain = (0.28 + thrust * 0.58 + spdRatio * 0.24) * cockpitDamp * paDuck;
+  const targetJetFreq = 155 + thrust * 340 + spdRatio * 120;
   flightAudio.jetGain.gain.setTargetAtTime(targetJetGain, now, 0.08);
   flightAudio.jetFilter.frequency.setTargetAtTime(targetJetFreq, now, 0.08);
 
-  // 高頻渦輪扇葉尖嘯聲（細膩背景高音）
-  const targetWhineFreq1 = 980 + thrust * 1580 + spdRatio * 240;
-  const targetWhineFreq2 = targetWhineFreq1 * 1.5;
-  const targetWhineGain = (0.008 + Math.pow(thrust, 1.35) * 0.026 + spdRatio * 0.006) * (camMode === 1 ? 0.38 : 1.0);
-  flightAudio.whineOsc1.frequency.setTargetAtTime(targetWhineFreq1, now, 0.07);
-  flightAudio.whineOsc2.frequency.setTargetAtTime(targetWhineFreq2, now, 0.07);
+  // 渦輪扇葉聲部（純淨單一諧波頻率，穩定無拍頻忽大忽小波動）
+  const targetWhineFreq1 = 460 + thrust * 620 + spdRatio * 90;
+  const targetWhineFreq2 = targetWhineFreq1 * 2.0;
+  const targetWhineGain = (0.006 + Math.pow(thrust, 1.35) * 0.018 + spdRatio * 0.004) * (camMode === 1 ? 0.38 : 1.0) * paDuck;
+  flightAudio.whineOsc1.frequency.setTargetAtTime(targetWhineFreq1, now, 0.08);
+  flightAudio.whineOsc2.frequency.setTargetAtTime(targetWhineFreq2, now, 0.08);
   if (flightAudio.whineFilter) {
-    flightAudio.whineFilter.frequency.setTargetAtTime(targetWhineFreq1 * 1.18, now, 0.07);
+    flightAudio.whineFilter.frequency.setTargetAtTime(targetWhineFreq1, now, 0.08);
   }
-  flightAudio.whineGain.gain.setTargetAtTime(targetWhineGain, now, 0.07);
+  flightAudio.whineGain.gain.setTargetAtTime(targetWhineGain, now, 0.08);
 
   // 引擎低頻震動共鳴
-  const targetRumbleFreq = 38 + thrust * 40 + spdRatio * 14;
-  const targetRumbleGain = (0.22 + thrust * 0.34 + spdRatio * 0.14) * cockpitDamp;
+  const targetRumbleFreq = 36 + thrust * 36 + spdRatio * 12;
+  const targetRumbleGain = (0.22 + thrust * 0.34 + spdRatio * 0.14) * cockpitDamp * paDuck;
   flightAudio.rumbleOsc.frequency.setTargetAtTime(targetRumbleFreq, now, 0.08);
   flightAudio.rumbleGain.gain.setTargetAtTime(targetRumbleGain, now, 0.08);
 }
@@ -2748,11 +2969,12 @@ function requestPushback() {
   if (!ac.onGround || ac.speed > 2.5) return;
   if (ac.phase === 'PUSHBACK') return;
 
+  const d = getDestAirport();
   const isAtTsaApron = ac.leg === 1 && ac.phase === 'TSA_DEPART' && ac.z > 25 && Math.abs(ac.x) < 550;
-  const isAtHndApron = ac.leg === 2 && ac.phase === 'HND_DEPART' && (ac.z - HND_Z) > 25 && Math.abs(ac.x - HND_X) < 550;
-  if (!isAtTsaApron && !isAtHndApron) return;
+  const isAtDestApron = ac.leg === 2 && ac.phase === 'HND_DEPART' && (ac.z - d.z) > 25 && Math.abs(ac.x - d.x) < 550;
+  if (!isAtTsaApron && !isAtDestApron) return;
 
-  ac.pushbackOrigin = isAtTsaApron ? 'TSA' : 'HND';
+  ac.pushbackOrigin = isAtTsaApron ? 'TSA' : d.code;
   ac.phase = 'PUSHBACK';
   ac.pushbackTimer = 0;
   ac.throttle = 0;
@@ -2764,7 +2986,7 @@ function startHanedaPushback() {
   document.getElementById('leg1-modal').style.display = 'none';
   ac.leg = 2;
   ac.phase = 'PUSHBACK';
-  ac.pushbackOrigin = 'HND';
+  ac.pushbackOrigin = getDestAirport().code;
   ac.pushbackTimer = 0;
   ac.throttle = 0;
   ac.actualThrust = 0;
@@ -2871,9 +3093,10 @@ function resetFlight() {
 function updatePushbackButtonVisibility() {
   const box = document.getElementById('pushback-action-box');
   if (!box) return;
+  const d = getDestAirport();
   const canTsa = ac.onGround && ac.speed < 2.5 && ac.leg === 1 && ac.phase === 'TSA_DEPART' && ac.z > 25 && Math.abs(ac.x) < 550;
-  const canHnd = ac.onGround && ac.speed < 2.5 && ac.leg === 2 && ac.phase === 'HND_DEPART' && (ac.z - HND_Z) > 25 && Math.abs(ac.x - HND_X) < 550;
-  box.style.display = (canTsa || canHnd) ? 'block' : 'none';
+  const canDest = ac.onGround && ac.speed < 2.5 && ac.leg === 2 && ac.phase === 'HND_DEPART' && (ac.z - d.z) > 25 && Math.abs(ac.x - d.x) < 550;
+  box.style.display = (canTsa || canDest) ? 'block' : 'none';
 }
 
 window.addEventListener('keydown', e => {
@@ -2995,27 +3218,30 @@ yokeEl.addEventListener('pointercancel', releaseYoke);
 
 // ===== 6. 導航目標與雙向任務狀態機 =====
 function getNextNavigationTarget() {
+  const d = getDestAirport();
+  const destPts = getDestApproachPoints();
+  const destGate = getDestGateTarget();
   if (ac.phase === 'PUSHBACK') {
-    const baseZ = ac.pushbackOrigin === 'TSA' ? 52 : HND_Z + 52;
+    const baseZ = ac.pushbackOrigin === 'TSA' ? 52 : d.z + 52;
     return { x: ac.x, y: 0, z: baseZ, label: '地勤小推車後推至滑行道中' };
   }
   if (ac.leg === 1) {
     if (ac.phase === 'TSA_DEPART') {
       if (ac.onGround && ac.z > 25) return { x: -575, y: 0, z: 0, label: '松山 10 號跑道頭（對準東方起飛）' };
       if (ac.onGround) return { x: 450, y: 0, z: 0, label: '松山 10 號跑道加速起飛點' };
-      return HND_APPROACH_POINTS[0];
+      return destPts[0];
     }
     if (ac.phase === 'HND_APPROACH') {
-      return HND_APPROACH_POINTS[Math.min(ac.wpIdx, 2)];
+      return destPts[Math.min(ac.wpIdx, 2)];
     }
     if (ac.phase === 'HND_FINAL') {
-      return { x: HND_X - 420, y: 0, z: HND_Z, label: '東京羽田 16R 跑道著陸區' };
+      return { x: d.x - 420, y: 0, z: d.z, label: `${d.fullName} ${d.rwyOut} 跑道著陸區` };
     }
-    return { x: HND_GATE_TARGET.x, y: 0, z: HND_GATE_TARGET.z, label: HND_GATE_TARGET.label };
+    return { x: destGate.x, y: 0, z: destGate.z, label: destGate.label };
   } else {
     if (ac.phase === 'HND_DEPART') {
-      if (ac.onGround && (ac.z - HND_Z) > 25) return { x: HND_X + 575, y: 0, z: HND_Z, label: '羽田 34L 跑道頭（沿黃色虛線滑行）' };
-      if (ac.onGround) return { x: HND_X - 450, y: 0, z: HND_Z, label: '羽田 34L 跑道加速起飛（朝西方返航）' };
+      if (ac.onGround && (ac.z - d.z) > 25) return { x: d.x + 575, y: 0, z: d.z, label: `${d.name} ${d.rwyIn} 跑道頭（沿黃色虛線滑行）` };
+      if (ac.onGround) return { x: d.x - 450, y: 0, z: d.z, label: `${d.name} ${d.rwyIn} 跑道加速起飛（朝西方返航）` };
       return TSA_APPROACH_POINTS[0];
     }
     if (ac.phase === 'TSA_APPROACH') {
@@ -3033,13 +3259,14 @@ function updateGuidanceVisuals(t) {
 
   approachRingMeshes.forEach(r => { r.visible = false; });
   if (ac.phase === 'HND_APPROACH' || ac.phase === 'TSA_APPROACH') {
-    const pts = ac.phase === 'HND_APPROACH' ? HND_APPROACH_POINTS : TSA_APPROACH_POINTS;
+    const d = getDestAirport();
+    const pts = ac.phase === 'HND_APPROACH' ? getDestApproachPoints() : TSA_APPROACH_POINTS;
     pts.forEach((p, idx) => {
       if (idx < ac.wpIdx) return;
       const ring = approachRingMeshes[idx];
       ring.visible = true;
       ring.position.set(p.x, p.y, p.z);
-      const nextP = pts[idx + 1] || (ac.phase === 'HND_APPROACH' ? { x: HND_X, z: HND_Z } : { x: 0, z: 0 });
+      const nextP = pts[idx + 1] || (ac.phase === 'HND_APPROACH' ? { x: d.x, z: d.z } : { x: 0, z: 0 });
       const dirAng = Math.atan2(-(nextP.z - p.z), nextP.x - p.x);
       ring.rotation.set(0, dirAng + PI / 2, 0);
       const isCur = idx === ac.wpIdx;
@@ -3050,7 +3277,7 @@ function updateGuidanceVisuals(t) {
   }
 
   if (ac.phase === 'HND_TAXI_GATE' || ac.phase === 'TSA_TAXI_GATE') {
-    const gTarget = ac.phase === 'HND_TAXI_GATE' ? HND_GATE_TARGET : TSA_GATE_TARGET;
+    const gTarget = ac.phase === 'HND_TAXI_GATE' ? getDestGateTarget() : TSA_GATE_TARGET;
     gateBeaconRing.visible = true;
     gateBeaconRing.position.set(gTarget.x, 0.12, gTarget.z);
     const pulse = 1 + Math.sin(t * 5) * 0.18;
@@ -3088,6 +3315,8 @@ function triggerCrash(reason) {
 
 function completeLeg1AtHaneda() {
   if (ac.phase !== 'HND_TAXI_GATE') return;
+  const d = getDestAirport();
+  const destGate = getDestGateTarget();
   ac.speed = 0;
   ac.throttle = 0;
   ac.actualThrust = 0;
@@ -3095,12 +3324,19 @@ function completeLeg1AtHaneda() {
   ac.autopilot = false;
   ac.phase = 'HND_PARKED';
 
-  const alignErr = Math.hypot(ac.x - HND_GATE_TARGET.x, ac.z - HND_GATE_TARGET.z);
+  const alignErr = Math.hypot(ac.x - destGate.x, ac.z - destGate.z);
   ac.leg1Score = clamp(Math.round(100 - alignErr * 0.8), 82, 100);
   const grade = ac.leg1Score >= 94 ? 'S 級（完美停靠）' : 'A 級（優良停靠）';
 
-  document.getElementById('leg1-score').textContent = `羽田進場與停靠評分：${grade}（${ac.leg1Score} 分）`;
-  document.getElementById('leg1-modal').style.display = 'flex';
+  const modal = document.getElementById('leg1-modal');
+  modal.children[0].textContent = d.code === 'OKA' ? '🌺🛬✨' : '🇯🇵🛬✨';
+  modal.children[1].textContent = `第一段任務完成：抵達${d.fullName}！`;
+  document.getElementById('leg1-score').textContent = `${d.name}進場與停靠評分：${grade}（${ac.leg1Score} 分）`;
+  document.getElementById('leg1-desc').innerHTML =
+    `長榮 ${d.outFlight} 已精準停入${d.fullName}指定停機坪！<br>` +
+    `接下來將由<b>${d.name}機場地勤拖車為您自動後推飛機（Pushback）</b>，後推完成後請依照地上黃色虛線滑行至${d.name}跑道頭，起飛返回台北松山機場！`;
+  modal.querySelector('button').textContent = `🚜 請求${d.name}地勤後推・準備返航台北`;
+  modal.style.display = 'flex';
 }
 
 function completeRoundTripAtSongshan() {
@@ -3118,9 +3354,11 @@ function completeRoundTripAtSongshan() {
   const grade = totalScore >= 94 ? 'S 級（長榮特級機長）' : (totalScore >= 85 ? 'A 級（資深機長）' : 'B 級（合格機長）');
 
   document.getElementById('landed-score').textContent = `往返總合飛航評分：${grade}（${totalScore} 分）`;
+  const d = getDestAirport();
+  document.getElementById('landed-modal').children[1].textContent = `台北松山 ↔ ${d.fullName} 往返任務圓滿完成！`;
   document.getElementById('landed-desc').innerHTML =
-    `去程（台北松山 ➔ 東京羽田）：<b>${ac.leg1Score || 95} 分</b><br>` +
-    `回程（東京羽田 ➔ 台北松山 GATE 4）：<b>${leg2Score} 分</b><br>` +
+    `去程（台北松山 ➔ ${d.fullName}）：<b>${ac.leg1Score || 95} 分</b><br>` +
+    `回程（${d.fullName} ➔ 台北松山 GATE 4）：<b>${leg2Score} 分</b><br>` +
     `成功穿過進場轉彎下降光環數：<b>${ac.ringsPassed} 個</b>`;
   document.getElementById('landed-modal').style.display = 'flex';
 }
@@ -3138,8 +3376,9 @@ function updatePhysics(dt) {
   // 地勤小推車自動後推 (PUSHBACK)：先直線後退至滑行道中心線，抵達滑行道後帶著微幅後退感緩慢轉向，將機頭對準跑道另一邊的起飛跑道頭
   if (ac.phase === 'PUSHBACK') {
     ac.pushbackTimer += dt;
+    const d = getDestAirport();
     const isTsa = ac.pushbackOrigin === 'TSA';
-    const targetTaxiZ = isTsa ? 52 : (HND_Z + 52);
+    const targetTaxiZ = isTsa ? 52 : (d.z + 52);
 
     if (ac.z > targetTaxiZ + 0.5) {
       ac.yaw = -PI / 2;
@@ -3165,7 +3404,7 @@ function updatePhysics(dt) {
         const toast = document.getElementById('alert-toast');
         toast.textContent = isTsa
           ? '✅ 松山後推完成！機頭已對準西方滑行道，請沿滑行道前往 10 號跑道頭起飛'
-          : '✅ 羽田後推完成！機頭已對準西方滑行道，請沿滑行道前往 34L 跑道頭起飛';
+          : `✅ ${d.name}後推完成！機頭已對準西方滑行道，請沿滑行道前往 ${d.rwyIn} 跑道頭起飛`;
         toast.style.display = 'block';
         setTimeout(() => { if (!ac.crashed) toast.style.display = 'none'; }, 3600);
       }
@@ -3213,8 +3452,9 @@ function updatePhysics(dt) {
 
   // 自動導航巡航 (LNAV + VNAV)：巡航高度 10,000 ft，距目的地機場 26 km 時自動開始下降
   if (ac.autopilot) {
-    const destX = ac.leg === 1 ? HND_X : 0;
-    const destZ = ac.leg === 1 ? HND_Z : 0;
+    const d = getDestAirport();
+    const destX = ac.leg === 1 ? d.x : 0;
+    const destZ = ac.leg === 1 ? d.z : 0;
     const distToDest = Math.hypot(destX - ac.x, destZ - ac.z);
 
     let targetWpt = getNextNavigationTarget();
@@ -3232,7 +3472,7 @@ function updatePhysics(dt) {
           playSeatbeltChime('🔔 客艙廣播：飛機即將開始下降，請繫好安全帶');
         }
       } else {
-        const approachPts = ac.leg === 1 ? HND_APPROACH_POINTS : TSA_APPROACH_POINTS;
+        const approachPts = ac.leg === 1 ? getDestApproachPoints() : TSA_APPROACH_POINTS;
         targetWpt = approachPts[0];
         targetAltMeters = 10000 / 3.28084;
       }
@@ -3262,10 +3502,12 @@ function updatePhysics(dt) {
     const desiredPitch = clamp(altErr * 0.0014, -0.14, 0.15);
     ac.pitch += (desiredPitch - ac.pitch) * Math.min(1, 2.5 * dt);
 
-    // 自動駕駛模式下保持穩定油門（巡航與爬升穩定維持 100% 油門，下降與五邊進場維持穩定減速推力，不再忽快忽慢）
+    // 自動駕駛模式下保持穩定油門（爬升推滿 100%，達巡航高度後維持約 90% 油門以 570 節穩定巡航，下降與五邊進場維持減速推力）
+    const isClimbing = altErr > 45;
+    const cruiseThr = Math.pow(570 / 600, 2);
     const targetThr = (ac.phase === 'HND_FINAL' || ac.phase === 'TSA_FINAL')
-      ? 0.42
-      : (isDescending ? 0.34 : 1.0);
+      ? 0.32
+      : (isDescending ? 0.26 : (isClimbing ? 1.0 : cruiseThr));
     ac.throttle += (targetThr - ac.throttle) * Math.min(1, 1.5 * dt);
   }
 
@@ -3278,7 +3520,9 @@ function updatePhysics(dt) {
   const thrustAcc = ac.actualThrust * maxThrust;
   const flapDrag = [0, 0.00055, 0.00145][ac.flaps];
   const gearDrag = ac.gearDown ? 0.00075 : 0;
-  const airDrag = (0.00125 + flapDrag + gearDrag) * ac.speed * ac.speed;
+  // 最高空速設定為 600 kt (308.67 m/s)，推滿油門 100% 時極速達 600 節
+  const baseDragCoeff = 46 / Math.pow(600 / 1.94384, 2);
+  const airDrag = (baseDragCoeff + flapDrag + gearDrag) * ac.speed * ac.speed;
 
   if (ac.onGround) {
     const rollFric = (ac.brakes ? 36.0 : 1.55) * (ac.speed > 0.2 ? 1 : 0);
@@ -3319,8 +3563,9 @@ function updatePhysics(dt) {
     // 跑道頭定位完成（松山 10 號跑道頭 或 羽田 34L 跑道頭對正方向）即自動播放「咚－咚」鐘聲與男聲機長起飛前廣播
     const atTsaRunwayHead = ac.leg === 1 && ac.phase === 'TSA_DEPART' &&
       Math.abs(ac.z) <= 16 && ac.x >= -RWY_HALF_L - 20 && ac.x <= -220 && Math.cos(ac.yaw) > 0.85;
+    const dPa = getDestAirport();
     const atHndRunwayHead = ac.leg === 2 && ac.phase === 'HND_DEPART' &&
-      Math.abs(ac.z - HND_Z) <= 16 && ac.x >= HND_X + 220 && ac.x <= HND_X + RWY_HALF_L + 20 && Math.cos(ac.yaw) < -0.85;
+      Math.abs(ac.z - dPa.z) <= 16 && ac.x >= dPa.x + 220 && ac.x <= dPa.x + RWY_HALF_L + 20 && Math.cos(ac.yaw) < -0.85;
     if ((atTsaRunwayHead || atHndRunwayHead) && !cabinSigns.takeoffPaAnnounced) {
       cabinSigns.takeoffPaAnnounced = true;
       speakCaptainPA(
@@ -3331,7 +3576,8 @@ function updatePhysics(dt) {
     }
 
     if (ac.leg === 1 && ac.phase === 'HND_TAXI_GATE') {
-      const distGate = Math.hypot(ac.x - HND_GATE_TARGET.x, ac.z - HND_GATE_TARGET.z);
+      const dg = getDestGateTarget();
+      const distGate = Math.hypot(ac.x - dg.x, ac.z - dg.z);
       if (distGate < 18 && ac.speed < 2.2) {
         completeLeg1AtHaneda();
         return;
@@ -3371,7 +3617,8 @@ function updatePhysics(dt) {
     }
 
     const pitchGravity = -Math.sin(ac.pitch) * g * 0.55;
-    ac.speed = Math.max(30, ac.speed + (thrustAcc - airDrag + pitchGravity) * dt);
+    const maxAirSpeedMs = 600 / 1.94384;
+    ac.speed = clamp(ac.speed + (thrustAcc - airDrag + pitchGravity) * dt, 30, maxAirSpeedMs);
 
     const climbRate = Math.sin(ac.pitch) * ac.speed * 0.85 + ac.flaps * 1.6;
     const sinkFromStall = isStalling ? -((stallSpdKt - knots) * 0.36 + 2.5) : 0;
@@ -3390,11 +3637,14 @@ function updatePhysics(dt) {
       cabinSigns.seatbeltOnDescentAnnounced = false;
       if (!cabinSigns.cruisePaAnnounced) {
         cabinSigns.cruisePaAnnounced = true;
-        const destSpeech = ac.leg === 1 ? 'Tokyo Haneda Airport, Japan' : 'Taipei Songshan Airport, Taiwan';
-        const destLabel = ac.leg === 1 ? '日本東京羽田機場' : '台北松山機場';
+        const d = getDestAirport();
+        const destSpeech = ac.leg === 1 ? d.speechDest : 'Taipei Songshan Airport, Taiwan';
+        const destLabel = ac.leg === 1 ? `日本${d.fullName}` : '台北松山機場';
+        const timeSpeech = d.flightTimeSpeech;
+        const timeLabel = d.flightTimeLabel;
         speakCaptainPA(
-          `Ladies and gentlemen, this is your captain speaking. Welcome aboard EVA Air. Our destination today is ${destSpeech}. The flight time is approximately three hours. Have a pleasant flight.`,
-          `🔔📢 機長英語廣播：已達巡航高度解除安全帶，目的地${destLabel}，飛行時間約 3 小時`,
+          `Ladies and gentlemen, this is your captain speaking. Welcome aboard EVA Air. Our destination today is ${destSpeech}. The flight time is approximately ${timeSpeech}. Have a pleasant flight.`,
+          `🔔📢 機長英語廣播：已達巡航高度解除安全帶，目的地${destLabel}，飛行時間${timeLabel}`,
           true
         );
       } else {
@@ -3407,13 +3657,14 @@ function updatePhysics(dt) {
 
     // 接近東京或台北時自動啟動「3 個轉彎下降進場點」
     if (ac.leg === 1 && ac.phase === 'TSA_DEPART') {
-      const distHnd = Math.hypot(ac.x - HND_X, ac.z - HND_Z);
+      const d = getDestAirport();
+      const distHnd = Math.hypot(ac.x - d.x, ac.z - d.z);
       if (distHnd < 3900) {
         ac.phase = 'HND_APPROACH';
         ac.wpIdx = 0;
         if (!cabinSigns.seatbeltOnDescentAnnounced) {
           cabinSigns.seatbeltOnDescentAnnounced = true;
-          playSeatbeltChime('🔔 客艙廣播：即將進入羽田進場下降階段，請繫好安全帶');
+          playSeatbeltChime(`🔔 客艙廣播：即將進入${d.name}進場下降階段，請繫好安全帶`);
         }
       }
     }
@@ -3430,7 +3681,7 @@ function updatePhysics(dt) {
     }
 
     if (ac.phase === 'HND_APPROACH' || ac.phase === 'TSA_APPROACH') {
-      const pts = ac.phase === 'HND_APPROACH' ? HND_APPROACH_POINTS : TSA_APPROACH_POINTS;
+      const pts = ac.phase === 'HND_APPROACH' ? getDestApproachPoints() : TSA_APPROACH_POINTS;
       const curP = pts[ac.wpIdx];
       const d3d = Math.hypot(ac.x - curP.x, ac.y - curP.y, ac.z - curP.z);
       if (d3d < 92) {
@@ -3451,8 +3702,9 @@ function updatePhysics(dt) {
 
     // 觸地著陸判定（起飛後有 1.6 秒保護時間，避免拉起瞬間誤判觸地）
     if (ac.y <= 0 && ac.takeoffGrace <= 0) {
+      const d = getDestAirport();
       const onTsaRwy = Math.abs(ac.x) <= RWY_HALF_L + 20 && Math.abs(ac.z) <= RWY_HALF_W + 6;
-      const onHndRwy = Math.abs(ac.x - HND_X) <= RWY_HALF_L + 20 && Math.abs(ac.z - HND_Z) <= RWY_HALF_W + 6;
+      const onHndRwy = Math.abs(ac.x - d.x) <= RWY_HALF_L + 20 && Math.abs(ac.z - d.z) <= RWY_HALF_W + 6;
 
       if (!ac.gearDown) {
         triggerCrash('起落架未放下 (G)，機腹摩擦跑道！');
@@ -3770,7 +4022,8 @@ function drawFlightInstrumentsAndHud() {
   drawPoly(SHIKOKU_COAST);
   drawPoly(HOKKAIDO_COAST);
 
-  [[54000, -16500], [72000, -21000], [96000, -26000], [124000, -32000], [148000, -37000]].forEach(([ix, iz]) => {
+  drawPoly(OKINAWA_COAST);
+  [[54000, -16500], [72000, -21000], [124000, -32000], [148000, -37000]].forEach(([ix, iz]) => {
     const im = toMap(ix, iz);
     g.beginPath();
     g.arc(im.x, im.y, mapExpanded ? 2.5 : 1.5, 0, PI * 2);
@@ -3778,26 +4031,33 @@ function drawFlightInstrumentsAndHud() {
   });
 
   const tsaM = toMap(0, 0);
+  const okaM = toMap(OKA_X, OKA_Z);
   const hndM = toMap(HND_X, HND_Z);
+  const activeDestM = gameOpts.dest === 'OKA' ? okaM : hndM;
 
   g.strokeStyle = 'rgba(250, 204, 21, 0.72)';
   g.lineWidth = mapExpanded ? 2.2 : 1.5;
   g.setLineDash([4, 3]);
   g.beginPath();
   g.moveTo(tsaM.x, tsaM.y);
-  g.lineTo(hndM.x, hndM.y);
+  g.lineTo(activeDestM.x, activeDestM.y);
   g.stroke();
   g.setLineDash([]);
 
   g.fillStyle = '#38bdf8';
   g.beginPath(); g.arc(tsaM.x, tsaM.y, mapExpanded ? 4 : 2.8, 0, PI * 2); g.fill();
-  g.fillStyle = '#facc15';
+  g.fillStyle = gameOpts.dest === 'OKA' ? '#facc15' : '#2dd4bf';
+  g.beginPath(); g.arc(okaM.x, okaM.y, mapExpanded ? 3.8 : 2.4, 0, PI * 2); g.fill();
+  g.fillStyle = gameOpts.dest === 'HND' ? '#facc15' : '#94a3b8';
   g.beginPath(); g.arc(hndM.x, hndM.y, mapExpanded ? 4 : 2.8, 0, PI * 2); g.fill();
 
   if (mapExpanded) {
     g.fillStyle = '#ffffff';
     g.font = 'bold 10px sans-serif';
     g.fillText('TSA 台北松山', tsaM.x + 5, tsaM.y + 11);
+    g.fillStyle = '#2dd4bf';
+    g.fillText('OKA 沖繩那霸', okaM.x + 5, okaM.y + 10);
+    g.fillStyle = '#ffffff';
     g.fillText('HND 東京羽田', Math.max(mx + 4, hndM.x - 66), hndM.y + 13);
     const kyM = toMap(168000, -44000);
     const shM = toMap(186000, -58000);
@@ -3995,35 +4255,36 @@ function updateHud() {
   const missionTxt = document.getElementById('mission-txt');
   const subTxt = document.getElementById('sub-mission-txt');
 
+  const dHud = getDestAirport();
   if (ac.leg === 1) {
-    flightBadge.textContent = 'EVA AIR BR-192 ｜ 台北松山 (TSA) ➔ 東京羽田 (HND)';
+    flightBadge.textContent = `EVA AIR ${dHud.outFlight} ｜ 台北松山 (TSA) ➔ ${dHud.fullName} (${dHud.code})`;
     if (ac.phase === 'PUSHBACK') {
       missionTxt.textContent = '去程準備：松山機場地勤小推車後推中';
       subTxt.textContent = '地勤拖車正將長榮 787 推出停機坪並轉向滑行道，請稍候...';
     } else if (ac.phase === 'TSA_DEPART') {
-      missionTxt.textContent = '去程 1/4：從台北松山起飛並跨海飛往東京';
+      missionTxt.textContent = `去程 1/4：從台北松山起飛並跨海飛往${dHud.name}`;
       subTxt.textContent = ac.onGround
         ? '推滿油門（按住 +），達 135 kt 後按 S / ↓ 拉起機頭起飛'
         : '爬升至 600 ft 以上可按 C 啟動自動導航巡航（10,000 ft）';
     } else if (ac.phase === 'HND_APPROACH') {
-      missionTxt.textContent = `去程 2/4：東京羽田進場下降（穿過第 ${ac.wpIdx + 1}/3 個進場光環）`;
+      missionTxt.textContent = `去程 2/4：${dHud.fullName}進場下降（穿過第 ${ac.wpIdx + 1}/3 個進場光環）`;
       subTxt.textContent = '請依序穿過前方高空綠色/黃色導航光環並逐步減速下降';
     } else if (ac.phase === 'HND_FINAL') {
-      missionTxt.textContent = '去程 3/4：羽田 16R 跑道五邊最終進場著陸';
+      missionTxt.textContent = `去程 3/4：${dHud.name} ${dHud.rwyOut} 跑道五邊最終進場著陸`;
       subTxt.textContent = '確認起落架已放下 (G)，維持空速約 140 kt 平順觸地並按 - 剎車';
     } else {
-      missionTxt.textContent = '去程 4/4：滑行進入東京羽田 HND-108 指定停機坪';
+      missionTxt.textContent = `去程 4/4：滑行進入${dHud.fullName} ${dHud.gateName} 指定停機坪`;
       subTxt.textContent = '跟隨綠色地面光圈停入停機坪並完全剎停即可完成第一段航程';
     }
   } else {
-    flightBadge.textContent = 'EVA AIR BR-191 ｜ 東京羽田 (HND) ➔ 台北松山 (TSA)';
+    flightBadge.textContent = `EVA AIR ${dHud.inFlight} ｜ ${dHud.fullName} (${dHud.code}) ➔ 台北松山 (TSA)`;
     if (ac.phase === 'PUSHBACK') {
-      missionTxt.textContent = '回程準備：羽田機場地勤拖車後推中';
+      missionTxt.textContent = `回程準備：${dHud.name}機場地勤拖車後推中`;
       subTxt.textContent = '地勤小推車正將飛機推出停機坪並對準滑行道，請稍候...';
     } else if (ac.phase === 'HND_DEPART') {
-      missionTxt.textContent = '回程 1/4：從東京羽田 34L 跑道起飛返航台北';
+      missionTxt.textContent = `回程 1/4：從${dHud.fullName} ${dHud.rwyIn} 跑道起飛返航台北`;
       subTxt.textContent = ac.onGround
-        ? '沿黃色滑行線進入 34L 跑道頭，推滿油門朝西方起飛返回台灣'
+        ? `沿黃色滑行線進入 ${dHud.rwyIn} 跑道頭，推滿油門朝西方起飛返回台灣`
         : '爬升至 600 ft 以上可按 C 啟動自動導航巡航返航台北松山';
     } else if (ac.phase === 'TSA_APPROACH') {
       missionTxt.textContent = `回程 2/4：台北松山進場下降（穿過第 ${ac.wpIdx + 1}/3 個進場光環）`;
