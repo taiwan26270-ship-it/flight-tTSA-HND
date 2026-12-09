@@ -3135,7 +3135,7 @@ function updatePhysics(dt) {
     }
   }
 
-  // 地勤小推車自動後推 (PUSHBACK)：先直線後退至滑行道中心線，抵達滑行道後帶著微幅後退感緩慢順時針轉 90 度
+  // 地勤小推車自動後推 (PUSHBACK)：先直線後退至滑行道中心線，抵達滑行道後帶著微幅後退感緩慢轉向，將機頭對準跑道另一邊的起飛跑道頭
   if (ac.phase === 'PUSHBACK') {
     ac.pushbackTimer += dt;
     const isTsa = ac.pushbackOrigin === 'TSA';
@@ -3146,7 +3146,7 @@ function updatePhysics(dt) {
       ac.z = Math.max(targetTaxiZ, ac.z - 4.8 * dt);
       ac.speed = 4.8;
     } else {
-      const targetYaw = 0;
+      const targetYaw = PI;
       let diff = targetYaw - ac.yaw;
       while (diff > PI) diff -= PI * 2;
       while (diff < -PI) diff += PI * 2;
@@ -3164,8 +3164,8 @@ function updatePhysics(dt) {
         ac.phase = isTsa ? 'TSA_DEPART' : 'HND_DEPART';
         const toast = document.getElementById('alert-toast');
         toast.textContent = isTsa
-          ? '✅ 松山後推完成！請推油門滑行至 10 號跑道頭起飛'
-          : '✅ 羽田後推完成！請沿黃色虛線滑行至 34L 跑道頭起飛';
+          ? '✅ 松山後推完成！機頭已對準西方滑行道，請沿滑行道前往 10 號跑道頭起飛'
+          : '✅ 羽田後推完成！機頭已對準西方滑行道，請沿滑行道前往 34L 跑道頭起飛';
         toast.style.display = 'block';
         setTimeout(() => { if (!ac.crashed) toast.style.display = 'none'; }, 3600);
       }
