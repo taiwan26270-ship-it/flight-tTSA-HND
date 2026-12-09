@@ -109,15 +109,15 @@ canvas{display:block;width:100%;height:100%;touch-action:none;}
       </div>
     </div>
     <p id="start-desc" style="margin:4px 0 12px;font-size:12px;color:#94a3b8;line-height:1.5;">
-      執飛長榮航空 <b>BR-192 / BR-191</b> 黃金航線！從台北松山起飛，飛越琉球列島、九州、四國、富士山與東京繁華市區（約 240 km 跨海航程）；支援 <b>10,000 ft 自動導航巡航與頂點自動下降</b>、<b>男聲機長客艙 PA 廣播</b>、<b>EGPWS 進場語音報高</b>與 <b>GEnx 雙發動機音效</b>！
+      執飛長榮航空 <b>BR192 / BR191</b> 黃金航線！從台北松山起飛，飛越琉球列島、九州、四國、富士山與東京繁華市區（約 240 km 跨海航程）；支援 <b>10,000 ft 自動導航巡航與頂點自動下降</b>、<b>男聲機長客艙 PA 廣播</b>、<b>EGPWS 進場語音報高</b>與 <b>GEnx 雙發動機音效</b>！
     </p>
 
     <div id="start-opts-grid">
       <div class="start-grp" style="margin-bottom:10px;">
         <label style="display:block;font-size:12px;font-weight:bold;color:#f472b6;margin-bottom:5px;">⓪ 選擇執飛航線（目的地機場）</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <button type="button" class="opt-btn active" data-grp="dest" data-val="HND" onclick="setDestOpt('HND',this)">🇯🇵 東京羽田 (HND)｜BR-192/191</button>
-          <button type="button" class="opt-btn" data-grp="dest" data-val="OKA" onclick="setDestOpt('OKA',this)">🌺 沖繩那霸 (OKA)｜BR-112/113</button>
+          <button type="button" class="opt-btn active" data-grp="dest" data-val="HND" onclick="setDestOpt('HND',this)">🇯🇵 東京羽田 (HND)｜BR192/191</button>
+          <button type="button" class="opt-btn" data-grp="dest" data-val="OKA" onclick="setDestOpt('OKA',this)">🌺 沖繩那霸 (OKA)｜BR112/113</button>
         </div>
       </div>
 
@@ -163,7 +163,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;}
 <div id="hud" style="display:none;position:fixed;inset:0;pointer-events:none;z-index:20;">
   <div class="hud-top-wrap" style="display:flex;justify-content:space-between;align-items:flex-start;padding:5px 8px;gap:4px;flex-wrap:nowrap;">
     <div class="hud-card" style="max-width:340px;flex-shrink:1;">
-      <div id="flight-badge" style="font-size:9px;color:#4ade80;font-weight:bold;letter-spacing:.3px;">EVA AIR BR-192 ｜ 台北松山 (TSA) ➔ 東京羽田 (HND)</div>
+      <div id="flight-badge" style="font-size:9px;color:#4ade80;font-weight:bold;letter-spacing:.3px;">EVA AIR BR192 ｜ 台北松山 (TSA) ➔ 東京羽田 (HND)</div>
       <div id="mission-txt" style="font-size:11px;font-weight:900;color:#fbbf24;margin-top:1px;">去程 1/4：推滿油門從松山機場起飛</div>
       <div id="sub-mission-txt" style="font-size:9.5px;color:rgba(241,245,249,.9);margin-top:1px;line-height:1.25;">按住 + 鍵推滿油門，空速達 145 kt 時按 S 或 ↓ 拉起機頭，跟隨航向指引前往東京</div>
       <div id="nav-dist-txt" style="font-size:9px;color:#38bdf8;font-weight:bold;margin-top:1px;">🧭 下一航點距離：-- km ｜ 方位：--°</div>
@@ -216,7 +216,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;}
     <div style="font-size:22px;font-weight:900;color:#4ade80;">第一段任務完成：抵達東京羽田機場！</div>
     <div id="leg1-score" style="font-size:15px;font-weight:bold;color:#fbbf24;margin-top:4px;">羽田進場與停靠評分：S 級（96 分）</div>
     <div id="leg1-desc" style="font-size:12px;color:#e2e8f0;margin:10px 0 16px;line-height:1.65;background:rgba(30,41,59,.92);padding:10px 16px;border-radius:10px;border:1px solid #475569;max-width:460px;">
-      長榮 BR-192 已精準停入東京羽田國際航廈指定停機坪！<br>
+      長榮 BR192 已精準停入東京羽田國際航廈指定停機坪！<br>
       接下來將由<b>羽田機場地勤拖車為您自動後推飛機（Pushback）</b>，後推完成後請依照地上黃色虛線滑行至羽田跑道頭，起飛返回台北松山機場！
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
@@ -363,8 +363,10 @@ function getDestAirport() {
         rwyOut: '18',
         rwyIn: '36',
         gateName: 'OKA-42',
-        outFlight: 'BR-112',
-        inFlight: 'BR-113',
+        outFlight: 'BR112',
+        inFlight: 'BR113',
+        outSchedule: '06:45 - 09:15',
+        inSchedule: '10:15 - 10:55',
         speechDest: 'Okinawa Naha Airport, Japan',
         flightTimeSpeech: 'one hour and thirty minutes',
         flightTimeLabel: '約 1.5 小時'
@@ -379,8 +381,10 @@ function getDestAirport() {
         rwyOut: '16R',
         rwyIn: '34L',
         gateName: 'HND-108',
-        outFlight: 'BR-192',
-        inFlight: 'BR-191',
+        outFlight: 'BR192',
+        inFlight: 'BR191',
+        outSchedule: '07:15 - 11:00',
+        inSchedule: '12:35 - 15:05',
         speechDest: 'Tokyo Haneda Airport, Japan',
         flightTimeSpeech: 'three hours',
         flightTimeLabel: '約 3 小時'
@@ -1505,7 +1509,8 @@ function buildCockpitScreens() {
       g.fillStyle = '#38bdf8'; g.font = 'bold 13px monospace';
       g.fillText('B787 DREAMLINER SYS', 16, 24);
       g.fillStyle = '#e2e8f0'; g.font = '12px monospace';
-      g.fillText(`FLT: EVA ${ac.leg === 1 ? getDestAirport().outFlight : getDestAirport().inFlight}`, 16, 54);
+      const regNo = gameOpts.livery === 'star' ? 'B-17801' : 'B-17811';
+      g.fillText(`FLT: ${ac.leg === 1 ? getDestAirport().outFlight : getDestAirport().inFlight} (${regNo})`, 16, 54);
       g.fillText(`RTE: ${ac.leg === 1 ? 'TSA -> ' + getDestAirport().code : getDestAirport().code + ' -> TSA'}`, 16, 78);
       g.fillText(`BRK: ${ac.brakes ? 'MAX REV/BRK' : 'RELEASED'}`, 16, 102);
       g.fillStyle = '#4ade80';
@@ -2251,7 +2256,7 @@ const cabinSigns = {
   cruisePaAnnounced: false
 };
 
-// 優先挑選最自然、沉穩的英語「男聲」機長語音引擎
+// 優先挑選最自然、沉穩低音的英語「男聲」機長語音引擎（嚴格過濾女性與預設偏尖語音）
 let cachedNaturalVoice = null;
 function getNaturalCaptainVoice() {
   if (cachedNaturalVoice) return cachedNaturalVoice;
@@ -2259,14 +2264,13 @@ function getNaturalCaptainVoice() {
   const voices = window.speechSynthesis.getVoices();
   if (!voices || !voices.length) return null;
 
-  const femaleFilter = /Zira|Jenny|Aria|Hazel|Susan|Linda|Eva|Samantha|Victoria|Karen|Moira|Tessa|Fiona|Female|Woman/i;
-  const maleKeywords = /Guy|Christopher|Daniel|Alex|Arthur|Mark|David|George|James|Oliver|Ryan|Male|Man/i;
+  const femaleFilter = /Zira|Jenny|Aria|Hazel|Susan|Linda|Eva|Samantha|Victoria|Karen|Moira|Tessa|Fiona|Siri|Nicky|Allison|Ava|Serena|Kate|Stephanie|Female|Woman|Google US English/i;
+  const maleKeywords = /Guy|Christopher|Daniel|Alex|Arthur|Mark|David|George|James|Oliver|Ryan|Andrew|Brian|Eric|Steffan|Roger|Thomas|Fred|Aaron|Male|Man/i;
 
   const priorities = [
     v => /Natural|Neural/i.test(v.name) && maleKeywords.test(v.name) && /^en/i.test(v.lang),
-    v => /Google UK English Male|Microsoft Guy|Microsoft Christopher|Microsoft Mark|Daniel|Alex|Arthur/i.test(v.name),
+    v => /Google UK English Male|Microsoft Guy|Microsoft Christopher|Microsoft Andrew|Microsoft Brian|Microsoft David|Microsoft Mark|Daniel|Alex|Arthur/i.test(v.name),
     v => maleKeywords.test(v.name) && /^en/i.test(v.lang) && !femaleFilter.test(v.name),
-    v => /en-US|en-GB/i.test(v.lang) && !femaleFilter.test(v.name),
     v => /^en/i.test(v.lang) && !femaleFilter.test(v.name)
   ];
   for (const rule of priorities) {
@@ -2276,7 +2280,7 @@ function getNaturalCaptainVoice() {
       return found;
     }
   }
-  return voices[0];
+  return voices.find(v => /^en/i.test(v.lang)) || voices[0];
 }
 if ('speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = () => {
@@ -2320,47 +2324,75 @@ function startPaStaticNoise(durationSec = 12) {
     clickOsc.start(now);
     clickOsc.stop(now + 0.05);
 
-    // 2. 強化客艙天花板喇叭的類比白噪音 + 高頻沙沙嘶嘶聲 + 電流爆裂微雜訊
-    const bufLen = Math.ceil(ctx.sampleRate * (durationSec + 2));
+    // 2. 強化客艙室內廣播喇叭雜訊感：類比嘶嘶底噪 + 客艙迴音感 + 電磁脈衝微爆裂 + 機上電源低頻嗡鳴
+    const bufLen = Math.ceil(ctx.sampleRate * (durationSec + 4));
     const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
     const ch = buf.getChannelData(0);
+    let pink = 0;
     for (let i = 0; i < bufLen; i++) {
-      const crackle = Math.random() >= 0.992 ? (Math.random() * 2 - 1) * 1.0 : 0;
-      ch[i] = (Math.random() * 2 - 1) * 0.55 + crackle;
+      const white = Math.random() * 2 - 1;
+      pink = 0.96 * pink + 0.04 * white;
+      const crackle = Math.random() >= 0.988 ? (Math.random() * 2 - 1) * 1.15 : 0;
+      const hissMod = 0.85 + 0.15 * Math.sin(i / (ctx.sampleRate * 0.35));
+      ch[i] = (white * 0.58 + pink * 0.42) * hissMod + crackle;
     }
     const src = ctx.createBufferSource();
     src.buffer = buf;
 
-    // 客艙 PA 廣播通話濾波器（帶通 + 高頻無線電沙沙聲）
+    // 客艙 PA 室內廣播帶通濾波器（模擬機艙天花板喇叭共振頻段）
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass';
-    hp.frequency.value = 320;
+    hp.frequency.value = 280;
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 3900;
+    lp.frequency.value = 3400;
+    const cabinPeak = ctx.createBiquadFilter();
+    cabinPeak.type = 'peaking';
+    cabinPeak.frequency.value = 1350;
+    cabinPeak.Q.value = 2.6;
+    cabinPeak.gain.value = 6.5;
 
-    // 機上電源 400Hz / 60Hz 輕微交流電底噪嗡嗡聲（適度調低底噪讓機長人聲更清晰）
+    // 客艙空間短延遲迴響（室內廣播空間反射感）
+    const cabinDelay = ctx.createDelay();
+    cabinDelay.delayTime.value = 0.055;
+    const cabinFb = ctx.createGain();
+    cabinFb.gain.value = 0.34;
+    const cabinWet = ctx.createGain();
+    cabinWet.gain.value = 0.42;
+
+    // 機上 400Hz / 120Hz 廣播系統交流電底噪嗡嗡聲
     const humOsc = ctx.createOscillator();
-    humOsc.type = 'sawtooth';
-    humOsc.frequency.value = 120;
+    humOsc.type = 'sine';
+    humOsc.frequency.value = 82;
+    const humOsc400 = ctx.createOscillator();
+    humOsc400.type = 'sine';
+    humOsc400.frequency.value = 400;
     const humGain = ctx.createGain();
     humGain.gain.setValueAtTime(0.0001, now);
-    humGain.gain.linearRampToValueAtTime(0.011, now + 0.08);
+    humGain.gain.linearRampToValueAtTime(0.022, now + 0.08);
 
     const staticGain = ctx.createGain();
     staticGain.gain.setValueAtTime(0.0001, now);
-    staticGain.gain.linearRampToValueAtTime(0.085, now + 0.06);
+    staticGain.gain.linearRampToValueAtTime(0.165, now + 0.06);
 
     src.connect(hp);
     hp.connect(lp);
-    lp.connect(staticGain);
+    lp.connect(cabinPeak);
+    cabinPeak.connect(staticGain);
+    cabinPeak.connect(cabinDelay);
+    cabinDelay.connect(cabinFb);
+    cabinFb.connect(cabinDelay);
+    cabinDelay.connect(cabinWet);
+    cabinWet.connect(staticGain);
     staticGain.connect(flightAudio.masterGain);
 
     humOsc.connect(humGain);
+    humOsc400.connect(humGain);
     humGain.connect(flightAudio.masterGain);
 
     src.start(now);
     humOsc.start(now);
+    humOsc400.start(now);
 
     return {
       stop: () => {
@@ -2387,6 +2419,7 @@ function startPaStaticNoise(durationSec = 12) {
           humGain.gain.exponentialRampToValueAtTime(0.0001, tEnd + 0.16);
           src.stop(tEnd + 0.18);
           humOsc.stop(tEnd + 0.18);
+          humOsc400.stop(tEnd + 0.18);
         } catch (e) {}
       }
     };
@@ -2452,7 +2485,126 @@ function playSeatbeltChime(bannerText = '', onFinished = null) {
   }
 }
 
-// 男聲機長客艙 PA 英語廣播（搭配客艙天花板喇叭雜訊感）
+// 挑選自然女聲塔台管制員（Tower ATC Female Voice）
+let cachedAtcFemaleVoice = null;
+function getAtcFemaleVoice() {
+  if (cachedAtcFemaleVoice) return cachedAtcFemaleVoice;
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices || !voices.length) return null;
+
+  const femaleKeywords = /Zira|Jenny|Aria|Hazel|Susan|Linda|Eva|Samantha|Victoria|Karen|Moira|Tessa|Fiona|Siri|Nicky|Allison|Ava|Serena|Kate|Stephanie|Female|Woman|Google UK English Female|Google US English/i;
+  const maleFilter = /Guy|Christopher|Daniel|Alex|Arthur|Mark|David|George|James|Oliver|Ryan|Andrew|Brian|Eric|Steffan|Roger|Thomas|Fred|Aaron|Male|Man|Google UK English Male/i;
+
+  const priorities = [
+    v => /Natural|Neural/i.test(v.name) && femaleKeywords.test(v.name) && /^en/i.test(v.lang),
+    v => femaleKeywords.test(v.name) && /^en/i.test(v.lang) && !maleFilter.test(v.name),
+    v => /^en/i.test(v.lang) && !maleFilter.test(v.name)
+  ];
+  for (const rule of priorities) {
+    const found = voices.find(rule);
+    if (found) {
+      cachedAtcFemaleVoice = found;
+      return found;
+    }
+  }
+  return voices.find(v => /^en/i.test(v.lang)) || voices[0];
+}
+
+// 塔台(女聲) -> 機長(男聲) 進跑道起飛許可真實 ATC 對話串
+function toAviationDigits(numStr) {
+  const map = { '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'niner' };
+  return String(numStr).split('').map(ch => map[ch] || ch).join(' ');
+}
+
+function playTowerTakeoffDialogue(flightNo, rwyLabel, bannerText) {
+  if (!flightAudio.started) initFlightAudio();
+  if (bannerText) {
+    const toast = document.getElementById('alert-toast');
+    if (toast) {
+      toast.textContent = bannerText;
+      toast.style.display = 'block';
+      flightAudio.lastWarnMsg = bannerText;
+      flightAudio.lastWarningTime = performance.now();
+    }
+  }
+  if (!flightAudio.enabled) return;
+
+  paSessionToken++;
+  const myToken = paSessionToken;
+  const paNoise = startPaStaticNoise(8.5);
+  flightAudio.paSpeaking = true;
+
+  let cleaned = false;
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    flightAudio.paSpeaking = false;
+    setTimeout(() => {
+      if (paNoise) paNoise.stop();
+    }, 260);
+  };
+
+  const speakLine = (text, isTowerFemale, rateVal, pitchVal, onDone) => {
+    if (myToken !== paSessionToken || !flightAudio.enabled) {
+      cleanup();
+      return;
+    }
+    if (!('speechSynthesis' in window)) {
+      if (typeof onDone === 'function') setTimeout(onDone, 1800);
+      return;
+    }
+    try {
+      const utter = new SpeechSynthesisUtterance(text);
+      const voice = isTowerFemale ? getAtcFemaleVoice() : getNaturalCaptainVoice();
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang || 'en-US';
+      } else {
+        utter.lang = 'en-US';
+      }
+      utter.rate = rateVal;
+      utter.pitch = pitchVal;
+      utter.volume = 1.0;
+
+      let finished = false;
+      const next = () => {
+        if (finished) return;
+        finished = true;
+        if (typeof onDone === 'function') onDone();
+      };
+      utter.onend = next;
+      utter.onerror = next;
+      setTimeout(next, Math.max(2200, text.length * 125));
+      window.speechSynthesis.speak(utter);
+    } catch (e) {
+      if (typeof onDone === 'function') onDone();
+    }
+  };
+
+  const spokenFlightNo = toAviationDigits(flightNo);
+  const towerMsg = `Eva ${spokenFlightNo}, line up and wait, runway ${rwyLabel}, cleared for takeoff.`;
+  const captainMsg = `Cleared for takeoff, runway ${rwyLabel}, Eva ${spokenFlightNo}.`;
+
+  try {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  } catch (e) {}
+
+  // 先由女聲塔台給出起飛許可，停頓約 750ms 後由低沉男聲機長複誦確認
+  speakLine(towerMsg, true, 0.96, 1.06, () => {
+    if (myToken !== paSessionToken) { cleanup(); return; }
+    setTimeout(() => {
+      speakLine(captainMsg, false, 0.86, 0.46, () => {
+        cleanup();
+      });
+    }, 750);
+  });
+
+  setTimeout(cleanup, 11000);
+}
+
+// 男聲機長客艙 PA 英語廣播（低沉音調 + 逐句思考停頓 + 忽快忽慢真人語速與情感起伏 + 強化客艙廣播雜訊）
+let paSessionToken = 0;
 function speakCaptainPA(englishText, bannerText = '', withChime = true) {
   if (!flightAudio.started) initFlightAudio();
   if (bannerText) {
@@ -2466,24 +2618,52 @@ function speakCaptainPA(englishText, bannerText = '', withChime = true) {
   }
   if (!flightAudio.enabled) return;
 
+  paSessionToken++;
+  const myToken = paSessionToken;
+
   if (withChime) {
     playSeatbeltChime('');
   }
 
-  // 立即啟動客艙喇叭雜訊，並在鐘聲結束（若有）後立即開始人聲，避免手機瀏覽器因過長延遲攔截語音
-  const estDuration = Math.max(4, Math.ceil(englishText.length / 11)) + (withChime ? 1.4 : 0.4);
+  // 將講稿拆成自然語氣短句，每句賦予不同的真人語速（忽快忽慢）、低沉情感音調與思考停頓時間
+  const segments = Array.isArray(englishText)
+    ? englishText
+    : englishText
+        .split(/(?<=[.!?])\s+/)
+        .filter(Boolean)
+        .map((txt, i, arr) => ({
+          text: txt,
+          rate: i === 0 ? 0.90 : (i % 2 === 1 ? 1.03 : 0.88),
+          pitch: i === arr.length - 1 ? 0.46 : (i % 2 === 0 ? 0.45 : 0.50),
+          pauseAfter: i < arr.length - 1 ? 680 : 320
+        }));
+
+  const estDuration = segments.reduce((acc, s) => acc + Math.max(1.6, s.text.length / 10) + (s.pauseAfter || 550) / 1000, 0) + (withChime ? 1.5 : 0.6);
   const paNoise = startPaStaticNoise(estDuration);
 
   flightAudio.paSpeaking = true;
-  const startVoice = () => {
-    if (!('speechSynthesis' in window)) {
-      flightAudio.paSpeaking = false;
-      if (paNoise) setTimeout(() => paNoise.stop(), 3000);
+  let cleaned = false;
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    flightAudio.paSpeaking = false;
+    setTimeout(() => {
+      if (paNoise) paNoise.stop();
+    }, 280);
+  };
+
+  const speakSegment = (idx) => {
+    if (myToken !== paSessionToken || !flightAudio.enabled) {
+      cleanup();
       return;
     }
+    if (!('speechSynthesis' in window) || idx >= segments.length) {
+      cleanup();
+      return;
+    }
+    const seg = segments[idx];
     try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(englishText);
+      const utter = new SpeechSynthesisUtterance(seg.text);
       const maleVoice = getNaturalCaptainVoice();
       if (maleVoice) {
         utter.voice = maleVoice;
@@ -2491,31 +2671,48 @@ function speakCaptainPA(englishText, bannerText = '', withChime = true) {
       } else {
         utter.lang = 'en-US';
       }
-      utter.rate = 1.02;
-      utter.pitch = 0.88;
+      // 低沉穩重的機長聲線 + 真人忽快忽慢的語速與情感起伏
+      utter.rate = seg.rate || 0.92;
+      utter.pitch = seg.pitch || 0.46;
       utter.volume = 1.0;
 
-      let cleaned = false;
-      const cleanup = () => {
-        if (cleaned) return;
-        cleaned = true;
-        flightAudio.paSpeaking = false;
-        setTimeout(() => {
-          if (paNoise) paNoise.stop();
-        }, 220);
+      let advanced = false;
+      const nextStep = () => {
+        if (advanced) return;
+        advanced = true;
+        if (myToken !== paSessionToken) {
+          cleanup();
+          return;
+        }
+        if (idx + 1 < segments.length) {
+          // 講完一句後停頓一下（像機長在駕駛艙稍微思考、換口氣再講下一句）
+          setTimeout(() => speakSegment(idx + 1), seg.pauseAfter || 650);
+        } else {
+          cleanup();
+        }
       };
-      utter.onend = cleanup;
-      utter.onerror = cleanup;
-      setTimeout(cleanup, (estDuration + 2) * 1000);
+
+      utter.onend = nextStep;
+      utter.onerror = nextStep;
+      setTimeout(nextStep, Math.max(2400, seg.text.length * 145));
 
       window.speechSynthesis.speak(utter);
     } catch (e) {
-      if (paNoise) paNoise.stop();
+      cleanup();
     }
   };
 
+  const startVoice = () => {
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    speakSegment(0);
+  };
+
+  setTimeout(cleanup, (estDuration + 3.5) * 1000);
+
   if (withChime) {
-    setTimeout(startVoice, 920);
+    setTimeout(startVoice, 950);
   } else {
     startVoice();
   }
@@ -2780,8 +2977,8 @@ function speakCockpitCallout(text) {
     const v = getNaturalCaptainVoice();
     if (v) u.voice = v;
     u.lang = 'en-US';
-    u.rate = 1.08;
-    u.pitch = 0.92;
+    u.rate = 0.90;
+    u.pitch = 0.46;
     u.volume = 0.9;
     window.speechSynthesis.speak(u);
   } catch (e) {}
@@ -3561,17 +3758,20 @@ function updatePhysics(dt) {
     ac.z -= Math.sin(ac.yaw) * ac.speed * dt;
 
     // 跑道頭定位完成（松山 10 號跑道頭 或 羽田 34L 跑道頭對正方向）即自動播放「咚－咚」鐘聲與男聲機長起飛前廣播
-    const atTsaRunwayHead = ac.leg === 1 && ac.phase === 'TSA_DEPART' &&
-      Math.abs(ac.z) <= 16 && ac.x >= -RWY_HALF_L - 20 && ac.x <= -220 && Math.cos(ac.yaw) > 0.85;
     const dPa = getDestAirport();
-    const atHndRunwayHead = ac.leg === 2 && ac.phase === 'HND_DEPART' &&
-      Math.abs(ac.z - dPa.z) <= 16 && ac.x >= dPa.x + 220 && ac.x <= dPa.x + RWY_HALF_L + 20 && Math.cos(ac.yaw) < -0.85;
-    if ((atTsaRunwayHead || atHndRunwayHead) && !cabinSigns.takeoffPaAnnounced) {
+    const enteringTsaRunway = ac.leg === 1 && ac.phase === 'TSA_DEPART' &&
+      Math.abs(ac.z) <= 36 && ac.x >= -RWY_HALF_L - 25 && ac.x <= -120;
+    const enteringDestRunway = ac.leg === 2 && ac.phase === 'HND_DEPART' &&
+      Math.abs(ac.z - dPa.z) <= 36 && ac.x >= dPa.x + 120 && ac.x <= dPa.x + RWY_HALF_L + 25;
+
+    if ((enteringTsaRunway || enteringDestRunway) && !cabinSigns.takeoffPaAnnounced) {
       cabinSigns.takeoffPaAnnounced = true;
-      speakCaptainPA(
-        'Ready to take off.',
-        '📢 機長廣播：Ready to take off.',
-        true
+      const fltNo = (ac.leg === 1 ? dPa.outFlight : dPa.inFlight).replace(/\D/g, '');
+      const rwyNum = enteringTsaRunway ? '10' : dPa.rwyIn;
+      playTowerTakeoffDialogue(
+        fltNo,
+        rwyNum,
+        `📡 塔台：EVA ${fltNo}, Runway ${rwyNum}, cleared for takeoff. ｜ 機長：Cleared for takeoff, Runway ${rwyNum}, EVA ${fltNo}.`
       );
     }
 
@@ -3643,7 +3843,14 @@ function updatePhysics(dt) {
         const timeSpeech = d.flightTimeSpeech;
         const timeLabel = d.flightTimeLabel;
         speakCaptainPA(
-          `Ladies and gentlemen, this is your captain speaking. Welcome aboard EVA Air. Our destination today is ${destSpeech}. The flight time is approximately ${timeSpeech}. Have a pleasant flight.`,
+          [
+            { text: 'Ladies and gentlemen,', rate: 0.80, pitch: 0.50, pauseAfter: 680 },
+            { text: 'this is your captain speaking.', rate: 0.86, pitch: 0.47, pauseAfter: 850 },
+            { text: 'Welcome aboard EVA Air...', rate: 0.82, pitch: 0.52, pauseAfter: 740 },
+            { text: `Our destination today is ${destSpeech}.`, rate: 0.90, pitch: 0.46, pauseAfter: 820 },
+            { text: `The flight time is approximately ${timeSpeech}.`, rate: 0.84, pitch: 0.45, pauseAfter: 880 },
+            { text: 'Sit back, relax, and have a very pleasant flight.', rate: 0.79, pitch: 0.47, pauseAfter: 400 }
+          ],
           `🔔📢 機長英語廣播：已達巡航高度解除安全帶，目的地${destLabel}，飛行時間${timeLabel}`,
           true
         );
@@ -4257,7 +4464,8 @@ function updateHud() {
 
   const dHud = getDestAirport();
   if (ac.leg === 1) {
-    flightBadge.textContent = `EVA AIR ${dHud.outFlight} ｜ 台北松山 (TSA) ➔ ${dHud.fullName} (${dHud.code})`;
+    const regBadge = gameOpts.livery === 'star' ? 'B-17801' : 'B-17811';
+    flightBadge.textContent = `EVA AIR ${dHud.outFlight} (${regBadge}) ｜ 台北松山 (TSA) ➔ ${dHud.fullName} (${dHud.code})`;
     if (ac.phase === 'PUSHBACK') {
       missionTxt.textContent = '去程準備：松山機場地勤小推車後推中';
       subTxt.textContent = '地勤拖車正將長榮 787 推出停機坪並轉向滑行道，請稍候...';
@@ -4277,7 +4485,8 @@ function updateHud() {
       subTxt.textContent = '跟隨綠色地面光圈停入停機坪並完全剎停即可完成第一段航程';
     }
   } else {
-    flightBadge.textContent = `EVA AIR ${dHud.inFlight} ｜ ${dHud.fullName} (${dHud.code}) ➔ 台北松山 (TSA)`;
+    const regBadgeIn = gameOpts.livery === 'star' ? 'B-17801' : 'B-17811';
+    flightBadge.textContent = `EVA AIR ${dHud.inFlight} (${regBadgeIn}) ｜ ${dHud.fullName} (${dHud.code}) ➔ 台北松山 (TSA)`;
     if (ac.phase === 'PUSHBACK') {
       missionTxt.textContent = `回程準備：${dHud.name}機場地勤拖車後推中`;
       subTxt.textContent = '地勤小推車正將飛機推出停機坪並對準滑行道，請稍候...';
